@@ -1,0 +1,18 @@
+{% extends "index.html" %}
+{% block page %}
+<div class="col-lg-8 py-5 rise">
+  <h1 class="display-4 fw-bold">Find the right job. Hire the right person.</h1>
+  <p class="lead">CareerLink connects job seekers and employers, from vacancy to interview letter.</p>
+  <a class="btn btn-info btn-lg"
+     href="{{ url_for('dashboard') if session.uid else url_for('register') }}">Get started</a>
+</div>
+<div class="row g-3">
+  {% for title, text in [('Publish', 'Employers post vacancies and control their status.'),
+                         ('Apply', 'Seekers build a profile, search and apply.'),
+                         ('Interview', 'Selected candidates download a PDF letter.')] %}
+  <div class="col-md-4 rise" style="--i:{{ loop.index }}">
+    <div class="glass lift p-4 h-100"><h2 class="h5">{{ title }}</h2><p class="mb-0">{{ text }}</p></div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "index.html" %}
+{% block page %}
+<form method="post" class="glass p-4 mx-auto rise" style="max-width:36rem">
+  <h1 class="h3">My profile</h1>
+  <p>{{ u.email }} · {{ 'Employer' if u.role == 'employer' else 'Job seeker' }}</p>
+  {{ csrf_field() }}
+  {% for key, label in [('name','Name'), ('phone','Phone'), ('location','Location'),
+                        ('skills','Skills or industry')] %}
+  <label class="w-100 mb-2">{{ label }}
+    <input class="form-control" name="{{ key }}" value="{{ u[key] or '' }}"></label>
+  {% endfor %}
+  <label class="w-100 mb-3">About, education and experience
+    <textarea class="form-control" name="about" rows="4">{{ u.about or '' }}</textarea></label>
+  <button class="btn btn-info">Save profile</button>
+</form>
+{% endblock %}

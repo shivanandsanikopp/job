@@ -1,0 +1,24 @@
+{% extends "index.html" %}
+{% block page %}
+<form method="post" class="glass p-4 mx-auto rise" style="max-width:40rem">
+  <h1 class="h3">{{ 'Edit job' if editing else 'Publish a job' }}</h1>
+  {{ csrf_field() }}
+  {% for key, label in [('title','Job title'), ('company','Company'), ('location','Location'),
+                        ('salary','Salary'), ('skills','Skills required')] %}
+  <label class="w-100 mb-2">{{ label }}
+    <input class="form-control" name="{{ key }}" value="{{ j[key] }}" required></label>
+  {% endfor %}
+  <label class="w-100 mb-2">Job type
+    <select class="form-select" name="type">
+      {% for t in types %}<option {{ 'selected' if t == j['type'] }}>{{ t }}</option>{% endfor %}
+    </select></label>
+  <label class="w-100 mb-2">Job status
+    <select class="form-select" name="status">
+      {% for s in ['Open', 'Closed'] %}<option {{ 'selected' if s == j['status'] }}>{{ s }}</option>{% endfor %}
+    </select></label>
+  <label class="w-100 mb-3">Description
+    <textarea class="form-control" name="description" rows="4" required>{{ j['description'] }}</textarea></label>
+  <button class="btn btn-info">Save job</button>
+  <a class="btn btn-outline-light" href="{{ url_for('view') }}">Cancel</a>
+</form>
+{% endblock %}

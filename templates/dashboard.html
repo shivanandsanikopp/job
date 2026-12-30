@@ -1,0 +1,55 @@
+{% extends "index.html" %}
+{% block page %}
+<h1 class="h3">Dashboard</h1>
+<div class="row g-3">
+  {% for label, value in stats %}
+  <div class="col-md-4 rise" style="--i:{{ loop.index }}">
+    <div class="glass lift p-3">{{ label }}<div class="display-6">{{ value }}</div></div></div>
+  {% endfor %}
+  <div class="col-lg-5"><div class="glass p-3 h-100">
+    <h2 class="h5">Application status</h2><canvas id="pie"></canvas></div></div>
+  <div class="col-lg-7"><div class="glass p-3 h-100">
+    <h2 class="h5">{{ bar_title }}</h2><canvas id="bar"></canvas></div></div>
+</div>
+<div class="glass p-3 mt-3 rise">
+  <h2 class="h5">{{ 'Applicants' if session.role == 'employer' else 'My applications' }}</h2>
+  {% for a in apps %}
+  <div class="border-top py-3">
+    <strong>{{ a.title }}</strong>, {{ a.company }}
+    <span class="badge text-bg-info">{{ a.status }}</span>
+    {% if session.role == 'employer' %}
+    <div>{{ a.name }} · {{ a.email }} · {{ a.skills }}</div>
+    <form method="post" action="{{ url_for('decide', app_id=a.id) }}" class="row g-2 mt-1">
+      {{ csrf_field() }}
+      <div class="col-md-2"><select class="form-select" name="status" aria-label="Status">
+        {% for s in statuses %}<option {{ 'selected' if s == a.status }}>{{ s }}</option>{% endfor %}
+      </select></div>
+      <div class="col-md-2"><input class="form-control" type="date" name="interview_date" value="{{ a.interview_date or '' }}" aria-label="Date"></div>
+      <div class="col-md-2"><input class="form-control" type="time" name="interview_time" value="{{ a.interview_time or '' }}" aria-label="Time"></div>
+      <div class="col-md-4"><input class="form-control" name="venue" value="{{ a.venue or '' }}" placeholder="Venue"></div>
+      <div class="col-md-2"><button class="btn btn-info w-100">Update</button></div>
+    </form>
+    {% endif %}
+    {% if a.status == 'Selected' %}
+    <div class="mt-2">Interview: {{ a.interview_date }} at {{ a.interview_time }}, {{ a.venue }}
+      <a class="btn btn-success btn-sm" href="{{ url_for('letter', app_id=a.id) }}">Download PDF letter</a></div>
+    {% endif %}
+  </div>
+  {% else %}<p>No applications yet.</p>
+  {% endfor %}
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+Chart.defaults.color = '#d5f5f0';
+new Chart(document.getElementById('pie'), {type: 'doughnut',
+  data: {labels: {{ statuses|tojson }}, datasets: [{data: {{ by_status|tojson }},
+    backgroundColor: ['#38bdf8', '#fbbf24', '#34d399', '#f87171']}]},
+  options: {animation: {duration: 1400}}});
+new Chart(document.getElementById('bar'), {type: 'bar',
+  data: {labels: {{ bar_labels|tojson }}, datasets: [{label: {{ bar_title|tojson }},
+    data: {{ bar_values|tojson }}, backgroundColor: '#2dd4bf'}]},
+  options: {animation: {duration: 1400}, scales: {y: {beginAtZero: true, ticks: {precision: 0}}}}});
+</script>
+{% endblock %}

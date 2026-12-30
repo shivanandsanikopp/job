@@ -1,0 +1,45 @@
+{% extends "index.html" %}
+{% block page %}
+<h1 class="h3">{{ 'My jobs' if session.role == 'employer' else 'Open jobs' }}
+  <span class="badge text-bg-info">{{ total }}</span></h1>
+<form class="row g-2 my-2">
+  <div class="col-md-7"><input class="form-control" name="q" value="{{ q }}" placeholder="Title, company, location or skill"></div>
+  <div class="col-md-3"><select class="form-select" name="type" aria-label="Job type">
+    <option value="">All types</option>
+    {% for t in types %}<option {{ 'selected' if t == jtype }}>{{ t }}</option>{% endfor %}
+  </select></div>
+  <div class="col-md-2"><button class="btn btn-info w-100">Search</button></div>
+</form>
+<div class="row g-3">
+  {% for j in jobs %}
+  <div class="col-md-6 rise" style="--i:{{ loop.index }}">
+    <div class="glass lift p-4 h-100">
+      <span class="badge float-end text-bg-{{ 'success' if j.status == 'Open' else 'secondary' }}">{{ j.status }}</span>
+      <h2 class="h5">{{ j.title }}</h2>
+      <p class="mb-1">{{ j.company }} · {{ j.location }} · {{ j.type }}</p>
+      <p class="mb-1">₹ {{ j.salary }} | {{ j.skills }}</p>
+      <p>{{ j.description }}</p>
+      {% if session.role == 'employer' %}
+      <form method="post" action="{{ url_for('delete', job_id=j.id) }}"
+            onsubmit="return confirm('Delete this job and its applications?')">
+        {{ csrf_field() }}
+        <a class="btn btn-warning btn-sm" href="{{ url_for('add', job_id=j.id) }}">Edit</a>
+        <button class="btn btn-danger btn-sm">Delete</button>
+      </form>
+      {% elif j.id in applied %}<button class="btn btn-secondary btn-sm" disabled>Applied</button>
+      {% else %}
+      <form method="post" action="{{ url_for('apply', job_id=j.id) }}">
+        {{ csrf_field() }}<button class="btn btn-info btn-sm">Apply now</button></form>
+      {% endif %}
+    </div>
+  </div>
+  {% else %}<p>No jobs match your search.</p>
+  {% endfor %}
+</div>
+<ul class="pagination mt-3 flex-wrap">
+  {% for p in range(1, pages + 1) %}
+  <li class="page-item {{ 'active' if p == page }}">
+    <a class="page-link" href="{{ url_for('view', q=q, type=jtype, page=p) }}">{{ p }}</a></li>
+  {% endfor %}
+</ul>
+{% endblock %}
